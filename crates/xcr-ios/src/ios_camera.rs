@@ -233,6 +233,17 @@ unsafe fn run(events: &CameraEvents, stop: &mpsc::Receiver<()>) -> Result<(), St
         let _: () = msg_send![&session, addInput: &*input];
 
         let output: Retained<AnyObject> = msg_send_id![class("AVCaptureVideoDataOutput")?, new];
+        // Explicitly request full-range bi-planar 4:2:0 ('420f' = 0x34323066 = 875704422) so plane 0
+        // is guaranteed to be planar 8-bit luma across all iPhone and iPad camera pipelines.
+        let pf_key = NSString::from_str("PixelFormatType");
+        let pf_val: Retained<AnyObject> =
+            msg_send_id![class("NSNumber")?, numberWithUnsignedInt: 0x3432_3066u32];
+        let settings: Retained<AnyObject> = msg_send_id![
+            class("NSDictionary")?,
+            dictionaryWithObject: &*pf_val,
+            forKey: &*pf_key
+        ];
+        let _: () = msg_send![&output, setVideoSettings: &*settings];
         let _: () = msg_send![&output, setAlwaysDiscardsLateVideoFrames: true];
         let delegate = FrameDelegate::new(Arc::clone(&events.frame));
         let queue = Retained::from_raw(dispatch_queue_create(

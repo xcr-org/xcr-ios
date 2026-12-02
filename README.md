@@ -4,9 +4,8 @@ Official iOS wallet for **Credits (`XCR`)**, connecting the shared [`xcr-org/xcr
 
 - **UIKit & Metal (`src/ios.rs`)** — `winit` UIKit lifecycle, Metal GPU rendering, `UIView.safeAreaInsets` edge-to-edge layout, `UIPasteboard`, and private `~/Library/Application Support/Credits` storage.
 - **Keychain & Face ID / Touch ID (`src/ios_keychain.rs`)** — Hardware-wrapped wallet key + `BiometryCurrentSet` Keychain unlock (`LAContext`) that invalidates automatically if enrolled biometrics change.
-- **AVFoundation Camera (`src/ios_camera.rs`)** — 4:2:0 luma QR stream into `xcr-mobile`'s pure-Rust `rqrr` scanner (`NSCameraUsageDescription` in [`ios/Info.plist`](crates/xcr-ios/ios/Info.plist)).
-- **Battery & Thermal Sensors (`src/ios_device.rs`)** — `UIDevice` charging/battery and `NSProcessInfo.thermalState` for safe while-charging phone mining.
-- **App Store Licence Audit (`assets/licences.txt`)** — Verified on every `cargo test` against `aarch64-apple-ios` with zero Android dependencies.
+- **AVFoundation Camera (`src/ios_camera.rs`)** — Full-range 4:2:0 luma QR stream into `xcr-mobile`'s pure-Rust `rqrr` scanner (`NSCameraUsageDescription` in [`ios/Info.plist`](crates/xcr-ios/ios/Info.plist)).
+- **App Store Privacy & Licence Manifests (`ios/PrivacyInfo.xcprivacy`, `assets/licences.txt`)** — Zero tracking, zero server-collected data, `ITSAppUsesNonExemptEncryption = false`, and licence audit verified on every `cargo test` against `aarch64-apple-ios`.
 
 ## Ecosystem Repositories
 

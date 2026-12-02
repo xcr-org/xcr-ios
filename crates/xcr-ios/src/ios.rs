@@ -58,12 +58,6 @@ impl Platform for Ios {
     fn camera(&self) -> Option<std::sync::Arc<dyn xcr_mobile::core::Camera>> {
         Some(std::sync::Arc::new(crate::ios_camera::IosCamera::new()))
     }
-
-    fn device_sensors(
-        &self,
-    ) -> Option<std::sync::Arc<dyn xcr_mobile::core::mining::DeviceSensors>> {
-        Some(std::sync::Arc::new(crate::ios_device::IosSensors))
-    }
 }
 
 pub fn start() {

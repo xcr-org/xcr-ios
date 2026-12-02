@@ -9,15 +9,11 @@
 //!   `BiometryCurrentSet` Keychain item (`LAContext`).
 //! - **AVFoundation QR Scanner (`ios_camera.rs`):** 4:2:0 luma frames streamed into `xcr-mobile`'s
 //!   pure-Rust `rqrr` scanner.
-//! - **Battery & Thermal Sensors (`ios_device.rs`):** `UIDevice` charging/level and
-//!   `NSProcessInfo.thermalState` for safe while-charging phone mining.
 
 #[cfg(target_os = "ios")]
 mod ios;
 #[cfg(target_os = "ios")]
 mod ios_camera;
-#[cfg(target_os = "ios")]
-mod ios_device;
 #[cfg(target_os = "ios")]
 mod ios_keychain;
 

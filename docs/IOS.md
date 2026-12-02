@@ -8,9 +8,8 @@ For the shared mobile wallet features, tabs, send-safety rules, and design syste
 
 - **UIKit & Metal (`src/ios.rs`):** `winit` 0.30 UIKit lifecycle, `wgpu` 24 Metal backend, `UIView.safeAreaInsets` edge-to-edge layout around Dynamic Island / notch / home indicator, `UIPasteboard` clipboard integration, and private `~/Library/Application Support/Credits` storage. Backgrounding drops the GPU surface, pauses network polling, and locks the wallet after 2 minutes.
 - **Keychain & Face ID / Touch ID (`src/ios_keychain.rs`):** Wraps the local `XCRENC01` wallet file with a random hardware-bound Keychain secret in addition to the user's passcode. Enabling *Unlock with Face ID* stores an unlock seed with `BiometryCurrentSet` access control (`LAContext`) — if enrolled faces or fingerprints change, iOS invalidates the item automatically and falls back to the passcode. [`crates/xcr-ios/ios/Info.plist`](../crates/xcr-ios/ios/Info.plist) provides `NSFaceIDUsageDescription`.
-- **AVFoundation Camera (`src/ios_camera.rs`):** Streams the luma plane of `AVCaptureVideoDataOutput` 4:2:0 buffers into `xcr-mobile`'s pure-Rust `rqrr` QR decoder (`NSCameraUsageDescription` in [`Info.plist`](../crates/xcr-ios/ios/Info.plist)).
-- **Phone Mining Sensors (`src/ios_device.rs`):** Reads `UIDevice` charging state and battery level on the main queue, `NSProcessInfo.thermalState` (pausing at `serious` or higher), and network reachability (requiring non-cellular connectivity unless mobile data is explicitly enabled). Because iOS suspends backgrounded apps and does not expose raw battery temperature to apps, while-charging earn-only mining runs while Credits is foregrounded and relies on `NSProcessInfo.thermalState` for heat safety.
-- **App Store Licence Audit (`assets/licences.txt`):** Verified on every `cargo test` against `aarch64-apple-ios` via `xcr_mobile::licences::audit`, ensuring zero Android-only crates appear in the iOS bundle.
+- **AVFoundation Camera (`src/ios_camera.rs`):** Explicitly configures full-range 4:2:0 (`'420f'`) on `AVCaptureVideoDataOutput` and streams the luma plane into `xcr-mobile`'s pure-Rust `rqrr` QR decoder (`NSCameraUsageDescription` in [`Info.plist`](../crates/xcr-ios/ios/Info.plist)).
+- **App Store Privacy & Licence Audit (`ios/PrivacyInfo.xcprivacy`, `assets/licences.txt`):** Declares zero tracking (`NSPrivacyTracking = false`), required-reason API usage (`C617.1`, `35F9.1`), and `ITSAppUsesNonExemptEncryption = false`; `licences.txt` is verified on every `cargo test` against `aarch64-apple-ios` via `xcr_mobile::licences::audit`.
 
 ## Building for iPhone & iPad (macOS with Xcode)
 
@@ -35,7 +34,6 @@ Useful environment variables for preview testing:
 - `XCR_MOBILE_DEMO=1` — Opens a populated offline demo wallet with tokens, pools, orders, and activity.
 - `XCR_MOBILE_FAKE_FACE_ID=1` (with a temporary `XCR_MOBILE_DATA_DIR`) — Enables an in-memory Face ID store to exercise Face ID enrollment and unlock flows on desktop.
 - `XCR_MOBILE_FAKE_CAMERA=<text>` — Feeds a synthetic QR code of `<text>` into the scanner.
-- `XCR_MOBILE_DEVICE="battery=60"` or `"charging=0"` — Simulates battery/charging states for phone mining.
 - `XCR_MOBILE_TEXT_SCALE=1.5` / `XCR_MOBILE_REDUCE_MOTION=1` — Tests Dynamic Type scaling and reduced motion.
 
 ## Remaining Device Polish
