@@ -1,0 +1,37 @@
+[package]
+name = "xcr-ios"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Credits for iPhone & iPad (iOS) — UIKit entry point, Keychain + Face ID/Touch ID, AVFoundation QR camera, and iPhone preview"
+
+# Scoped `#[allow(unsafe_code)]` is permitted only at the iOS OS boundary (UIPasteboard,
+# Security.framework Keychain, LocalAuthentication, and AVFoundation camera); everything else denies it.
+[lints.rust]
+unsafe_code = "deny"
+
+[lib]
+name = "xcr_ios"
+crate-type = ["rlib", "staticlib"]
+
+[[bin]]
+name = "credits-ios"
+path = "src/main.rs"
+
+[dependencies]
+xcr-mobile = { git = "https://github.com/xcr-org/xcr-ui.git", tag = "ui-0.4.0" }
+xcr-ui = { git = "https://github.com/xcr-org/xcr-ui.git", tag = "ui-0.4.0" }
+log = "0.4"
+
+[target.'cfg(target_os = "ios")'.dependencies]
+winit = { version = "0.30", default-features = false, features = ["rwh_06"] }
+objc2-foundation = { version = "0.2", features = ["NSString", "NSProcessInfo"] }
+objc2-ui-kit = { version = "0.2", features = ["UIPasteboard", "UIDevice"] }
+security-framework = { version = "3", default-features = false }
+objc2 = "0.5"
+block2 = "0.5"
+objc2-local-authentication = { version = "0.2", features = ["LAContext"] }
+
+[target.'cfg(any(windows, target_os = "macos", target_os = "linux"))'.dependencies]
+xcr-mobile = { git = "https://github.com/xcr-org/xcr-ui.git", tag = "ui-0.4.0", features = ["desktop-preview"] }
