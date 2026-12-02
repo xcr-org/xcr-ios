@@ -102,7 +102,7 @@ The UI follows [DESIGN.md](DESIGN.md) and is built from the shared `xcr-ui` comp
 
 ### Phone mining
 
-**Mining** (a segment of Grow) lets the phone mine while it charges. Phones mine earn-only work (`WorkProof::EarnOnlyCpu`): the same VM and the same reward per hash as a computer, but a phone is never drawn for a committee, never coordinates a seal and doesn't count toward the bootstrap quorum, because it can't stay online to vote. Its share's reward key must be its own author key, so the node it hands shares to can't redirect them (`xcr-org/xcr-credits` `docs/CONSENSUS_PONC.md` §2.4).
+**Mining** (a segment of Grow) lets the phone mine while it charges. Phones mine earn-only work (`WorkProof::EarnOnlyCpu`): the same VM and the same reward per hash as a computer, but a phone is never drawn for a committee, never coordinates a seal and doesn't count toward the bootstrap quorum, because it can't stay online to vote. Its share's reward key must be its own author key, so the node it hands shares to can't redirect them (`xcr-org/xcr-core` `docs/CONSENSUS_PONC.md` §2.4).
 
 - **The path.** The phone asks a node for the epoch's job (`GetMiningJob`), tries nonces for its own Pocket address and hands in better shares (`SubmitEarnOnlyShare`). The node recomputes each share, so a phone can't claim more weight than its work gives. The miner is `xcr_cli::phone_mining::EarnOnlyMiner`.
 - **When it runs** (`core::mining::decide`): mining on, charging, on an unmetered network unless the user allowed mobile data, battery at or above the user's level (50-100%), battery temperature at or below the limit (30-42 °C) and no heat stress, and the camera not open. Any reading the platform can't give means no mining.
