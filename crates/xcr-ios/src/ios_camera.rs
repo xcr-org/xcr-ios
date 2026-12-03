@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 //! iOS camera for QR scanning: an `AVCaptureSession` with an `AVCaptureVideoDataOutput`. Its
 //! default pixel format is bi-planar 4:2:0, and plane 0 is the greyscale (Y) image.
 //!

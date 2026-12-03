@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 //! iOS secure storage: Keychain items that never leave this device, with Face ID / Touch ID
 //! access control for the biometric unlock copy of the seed.
 //!

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 //! iOS: UIKit app via winit, sandboxed storage, safe-area insets, the pasteboard and the
 //! Keychain.
 
