@@ -2875,8 +2875,8 @@ checksum = "ea6fc2961e4ef194dcbfe56bb845534d0dc8098940c7e5c012a258bfec6701bd"
 
 [[package]]
 name = "xcr-cli"
-version = "0.5.0"
-source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.0#0fd6cfa65c6c4e10819518cf355acc31e26878b2"
+version = "0.5.1"
+source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.1#2d8bafcddc5c5cec38a9f328d6a389807ee522f5"
 dependencies = [
  "xcr-consensus",
  "xcr-crypto",
@@ -2890,8 +2890,8 @@ dependencies = [
 
 [[package]]
 name = "xcr-consensus"
-version = "0.5.0"
-source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.0#0fd6cfa65c6c4e10819518cf355acc31e26878b2"
+version = "0.5.1"
+source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.1#2d8bafcddc5c5cec38a9f328d6a389807ee522f5"
 dependencies = [
  "xcr-crypto",
  "xcr-ponc",
@@ -2900,8 +2900,8 @@ dependencies = [
 
 [[package]]
 name = "xcr-crypto"
-version = "0.5.0"
-source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.0#0fd6cfa65c6c4e10819518cf355acc31e26878b2"
+version = "0.5.1"
+source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.1#2d8bafcddc5c5cec38a9f328d6a389807ee522f5"
 dependencies = [
  "xcr-os-rng",
  "xcr-types",
@@ -2909,7 +2909,7 @@ dependencies = [
 
 [[package]]
 name = "xcr-ios"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "block2",
  "log",
@@ -2925,8 +2925,8 @@ dependencies = [
 
 [[package]]
 name = "xcr-mobile"
-version = "0.5.0"
-source = "git+https://github.com/xcr-org/xcr-ui.git?tag=ui-0.5.0#73fc5caa1970cd72d26155d60f33306954c7b2c5"
+version = "0.5.1"
+source = "git+https://github.com/xcr-org/xcr-ui.git?tag=ui-0.5.1#3629ae4c48c7bbff0863323931235b3e71fa126d"
 dependencies = [
  "arboard",
  "egui",
@@ -2948,8 +2948,8 @@ dependencies = [
 
 [[package]]
 name = "xcr-net"
-version = "0.5.0"
-source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.0#0fd6cfa65c6c4e10819518cf355acc31e26878b2"
+version = "0.5.1"
+source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.1#2d8bafcddc5c5cec38a9f328d6a389807ee522f5"
 dependencies = [
  "xcr-consensus",
  "xcr-crypto",
@@ -2959,13 +2959,13 @@ dependencies = [
 
 [[package]]
 name = "xcr-os-rng"
-version = "0.5.0"
-source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.0#0fd6cfa65c6c4e10819518cf355acc31e26878b2"
+version = "0.5.1"
+source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.1#2d8bafcddc5c5cec38a9f328d6a389807ee522f5"
 
 [[package]]
 name = "xcr-ponc"
-version = "0.5.0"
-source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.0#0fd6cfa65c6c4e10819518cf355acc31e26878b2"
+version = "0.5.1"
+source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.1#2d8bafcddc5c5cec38a9f328d6a389807ee522f5"
 dependencies = [
  "xcr-crypto",
  "xcr-types",
@@ -2973,8 +2973,8 @@ dependencies = [
 
 [[package]]
 name = "xcr-sdk"
-version = "0.5.0"
-source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.0#0fd6cfa65c6c4e10819518cf355acc31e26878b2"
+version = "0.5.1"
+source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.1#2d8bafcddc5c5cec38a9f328d6a389807ee522f5"
 dependencies = [
  "xcr-consensus",
  "xcr-crypto",
@@ -2984,8 +2984,8 @@ dependencies = [
 
 [[package]]
 name = "xcr-stark"
-version = "0.5.0"
-source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.0#0fd6cfa65c6c4e10819518cf355acc31e26878b2"
+version = "0.5.1"
+source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.1#2d8bafcddc5c5cec38a9f328d6a389807ee522f5"
 dependencies = [
  "xcr-crypto",
  "xcr-types",
@@ -2993,13 +2993,13 @@ dependencies = [
 
 [[package]]
 name = "xcr-types"
-version = "0.5.0"
-source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.0#0fd6cfa65c6c4e10819518cf355acc31e26878b2"
+version = "0.5.1"
+source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.1#2d8bafcddc5c5cec38a9f328d6a389807ee522f5"
 
 [[package]]
 name = "xcr-ui"
-version = "0.5.0"
-source = "git+https://github.com/xcr-org/xcr-ui.git?tag=ui-0.5.0#73fc5caa1970cd72d26155d60f33306954c7b2c5"
+version = "0.5.1"
+source = "git+https://github.com/xcr-org/xcr-ui.git?tag=ui-0.5.1#3629ae4c48c7bbff0863323931235b3e71fa126d"
 dependencies = [
  "egui",
  "egui-phosphor",
@@ -3008,8 +3008,8 @@ dependencies = [
 
 [[package]]
 name = "xcr-zk"
-version = "0.5.0"
-source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.0#0fd6cfa65c6c4e10819518cf355acc31e26878b2"
+version = "0.5.1"
+source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.1#2d8bafcddc5c5cec38a9f328d6a389807ee522f5"
 dependencies = [
  "xcr-crypto",
  "xcr-types",
