@@ -33,6 +33,15 @@ cargo run -p xcr-ios --bin credits-ios
 
 See [`docs/IOS.md`](docs/IOS.md) for bundling (`Info.plist`), Face ID testing, and architecture details.
 
+## Updating `ui-X.Y.Z` & Verifying
+
+`crates/xcr-ios/Cargo.toml` pins [`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui) (`ui-X.Y.Z`). Run **`cargo fetch`** (rather than `cargo update`) when bumping `ui-X.Y.Z` so third-party dependencies in `Cargo.lock` continue matching `crates/xcr-ios/assets/licences.txt` (`tests/licence_notices.rs`), and ship iOS updates independently at any time (**Tier 1 — zero node impact**):
+
+```sh
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
 ## License
 
 Licensed under **GNU AGPLv3-or-later** ([`LICENSE`](LICENSE)), with official App Store builds licensed under Apache-2.0 as detailed in [`LICENSING.md`](LICENSING.md).
