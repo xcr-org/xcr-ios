@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/brand/doc-banner.jpg" alt="Credits (XCR) — shield mark over vertical ∀ cryptographic and mathematical streams" width="100%" /></p>
+
 # Credits for iPhone & iPad (`xcr-ios`)
 
 Official iOS wallet for **Credits (`XCR`)**, connecting the shared [`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui) mobile engine and [`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core) post-quantum SDK to native Apple iOS APIs:

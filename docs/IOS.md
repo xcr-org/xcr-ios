@@ -1,3 +1,5 @@
+<p align="center"><img src="../assets/brand/doc-banner.jpg" alt="Credits (XCR) — shield mark over vertical ∀ cryptographic and mathematical streams" width="100%" /></p>
+
 # Credits for iPhone & iPad (`xcr-ios`)
 
 `xcr-ios` is the native Apple iOS platform layer for **Credits (`XCR`)**. All wallet state, post-quantum cryptography ([`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core)), and touch-first screens ([`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui)) are shared without duplication; this repository contains strictly the iOS-specific bindings, permissions, App Store licence manifest, and build pipeline.
