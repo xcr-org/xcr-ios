@@ -5,12 +5,22 @@
 
 use std::path::PathBuf;
 
-use objc2_foundation::NSString;
-use objc2_ui_kit::UIPasteboard;
+use objc2::rc::Retained;
+use objc2::runtime::AnyObject;
+use objc2_foundation::{NSArray, NSDate, NSDictionary, NSNumber, NSString};
+use objc2_ui_kit::{UIPasteboard, UIPasteboardOptionExpirationDate, UIPasteboardOptionLocalOnly};
 use winit::event_loop::EventLoop;
 use winit::window::Window;
 use xcr_mobile::runner::{Wake, insets_from_inner_rect};
 use xcr_mobile::{Insets, Platform};
+
+/// How long copied text stays on the pasteboard: long enough to switch apps and paste, short
+/// enough that a copied key isn't still there for the next app opened that evening.
+const CLIPBOARD_SECS: f64 = 300.0;
+
+/// The uniform type identifier for plain text (`UTTypeUTF8PlainText`), which is what
+/// `UIPasteboard.string` reads and writes.
+const PLAIN_TEXT_UTI: &str = "public.utf8-plain-text";
 
 struct Ios;
 
@@ -31,13 +41,40 @@ impl Platform for Ios {
         insets_from_inner_rect(window)
     }
 
+    /// Copies `text` so that it stays on this device and doesn't stay for long.
+    ///
+    /// Everything the wallet copies is treated this way, not just keys: the app can't tell
+    /// iOS which copies are secret without getting it wrong one day, and a wallet's addresses,
+    /// payment codes and proofs are nobody else's business either.
+    ///
+    /// - `UIPasteboardOptionLocalOnly`: the text is not sent to the person's other Apple
+    ///   devices through Universal Clipboard (Handoff).
+    /// - `UIPasteboardOptionExpirationDate`: iOS removes it after [`CLIPBOARD_SECS`].
     fn set_clipboard(&self, text: &str) {
-        let s = NSString::from_str(text);
-        // SAFETY: `generalPasteboard` and `setString:` may be called from any thread; we pass
-        // a valid, retained NSString.
+        let text: Retained<AnyObject> =
+            Retained::into_super(Retained::into_super(NSString::from_str(text)));
+        let plain_text = NSString::from_str(PLAIN_TEXT_UTI);
+        let item = NSDictionary::<NSString, AnyObject>::from_vec(&[&*plain_text], vec![text]);
+        let items = NSArray::from_vec(vec![item]);
+        let yes: Retained<AnyObject> = Retained::into_super(Retained::into_super(
+            Retained::into_super(NSNumber::numberWithBool(true)),
+        ));
+        // SAFETY: `NSDate` class methods and the pasteboard may be used from any thread. The
+        // two option keys are constant `NSString`s exported by UIKit. Each key is paired with
+        // the value type UIKit documents for it: an `NSNumber` boolean and an `NSDate`.
         #[allow(unsafe_code)]
         unsafe {
-            UIPasteboard::generalPasteboard().setString(Some(&s));
+            let expires: Retained<AnyObject> = Retained::into_super(Retained::into_super(
+                NSDate::dateWithTimeIntervalSinceNow(CLIPBOARD_SECS),
+            ));
+            let options = NSDictionary::<NSString, AnyObject>::from_vec(
+                &[
+                    UIPasteboardOptionLocalOnly,
+                    UIPasteboardOptionExpirationDate,
+                ],
+                vec![yes, expires],
+            );
+            UIPasteboard::generalPasteboard().setItems_options(&items, &options);
         }
     }
 
