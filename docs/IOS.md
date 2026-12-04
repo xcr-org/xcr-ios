@@ -1,45 +1,69 @@
 <p align="center"><img src="../assets/brand/doc-banner.jpg" alt="Credits (XCR) — shield mark over vertical ∀ cryptographic and mathematical streams" width="100%" /></p>
 
-# Credits for iPhone & iPad (`xcr-ios`)
+# Credits for iPhone and iPad: platform guide
 
-`xcr-ios` is the native Apple iOS platform layer for **Credits (`XCR`)**. All wallet state, post-quantum cryptography ([`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core)), and touch-first screens ([`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui)) are shared without duplication; this repository contains strictly the iOS-specific bindings, permissions, App Store licence manifest, and build pipeline.
+`xcr-ios` is the iOS platform layer for **Credits (`XCR`)**. Wallet state, cryptography ([`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core)) and the touch screens ([`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui)) are shared. This repository contains only the iOS bindings, the app metadata, the licence notices and the build checks.
 
-For the shared mobile wallet features, tabs, send-safety rules, and design system, see [`xcr-org/xcr-ui` `docs/MOBILE.md`](https://github.com/xcr-org/xcr-ui/blob/main/docs/MOBILE.md) and [`DESIGN.md`](https://github.com/xcr-org/xcr-ui/blob/main/docs/DESIGN.md).
+For the wallet's screens and the design system, see [`docs/MOBILE.md`](https://github.com/xcr-org/xcr-ui/blob/main/docs/MOBILE.md) and [`docs/DESIGN.md`](https://github.com/xcr-org/xcr-ui/blob/main/docs/DESIGN.md) in `xcr-ui`. Those documents describe `xcr-ui` on `main`; this app has the screens of the `ui-X.Y.Z` tag pinned in [`crates/xcr-ios/Cargo.toml`](../crates/xcr-ios/Cargo.toml).
 
-## iOS Platform Integration (`crates/xcr-ios`)
+## Platform integration (`crates/xcr-ios`)
 
-- **UIKit & Metal (`src/ios.rs`):** `winit` 0.30 UIKit lifecycle, `wgpu` 24 Metal backend, `UIView.safeAreaInsets` edge-to-edge layout around Dynamic Island / notch / home indicator, `UIPasteboard` clipboard integration (everything copied stays on this device, out of Universal Clipboard, and expires after 5 minutes), and private `~/Library/Application Support/Credits` storage. Backgrounding drops the GPU surface, pauses network polling, and locks the wallet after 2 minutes.
-- **Keychain & Face ID / Touch ID (`src/ios_keychain.rs`):** Wraps the local `XCRENC01` wallet file with a random hardware-bound Keychain secret in addition to the user's passcode. Enabling *Unlock with Face ID* stores an unlock seed with `BiometryCurrentSet` access control (`LAContext`) — if enrolled faces or fingerprints change, iOS invalidates the item automatically and falls back to the passcode. [`crates/xcr-ios/ios/Info.plist`](../crates/xcr-ios/ios/Info.plist) provides `NSFaceIDUsageDescription`.
-- **AVFoundation Camera (`src/ios_camera.rs`):** Explicitly configures full-range 4:2:0 (`'420f'`) on `AVCaptureVideoDataOutput` and streams the luma plane into `xcr-mobile`'s pure-Rust `rqrr` QR decoder (`NSCameraUsageDescription` in [`Info.plist`](../crates/xcr-ios/ios/Info.plist)).
-- **App Store Privacy & Licence Audit (`ios/PrivacyInfo.xcprivacy`, `assets/licences.txt`):** Declares zero tracking (`NSPrivacyTracking = false`), required-reason API usage (`C617.1`, `35F9.1`), and `ITSAppUsesNonExemptEncryption = false`; `licences.txt` is verified on every `cargo test` against `aarch64-apple-ios` via `xcr_mobile::licences::audit`.
+- **UIKit and Metal (`src/ios.rs`):** the `winit` UIKit lifecycle and the `wgpu` Metal backend. Layout follows `UIView.safeAreaInsets` around the Dynamic Island, notch and home indicator. Data is stored in the app's private `Library/Application Support/Credits` folder. Everything the app copies to `UIPasteboard` stays on this device (it is kept out of Universal Clipboard) and expires after 5 minutes. When the app goes to the background, it drops the GPU surface and pauses network polling, and the wallet locks after 2 minutes away.
+- **Keychain with Face ID and Touch ID (`src/ios_keychain.rs`):** the wallet file (`XCRENC01`) is encrypted with the passcode and with a random device key that is stored in the Keychain as a device-only item, so a copy of the file cannot be opened elsewhere. When you turn on biometric unlock, the app stores an unlock copy of the seed under `BiometryCurrentSet` access control. iOS shows the Face ID or Touch ID prompt itself, and deletes the item if the enrolled faces or fingerprints change or the device passcode is removed; the wallet passcode is then needed again. [`Info.plist`](../crates/xcr-ios/ios/Info.plist) provides `NSFaceIDUsageDescription`.
+- **Camera (`src/ios_camera.rs`):** asks `AVCaptureVideoDataOutput` for full-range 4:2:0 frames (`'420f'`) and passes the brightness plane to the QR decoder in `xcr-mobile` (`rqrr`). `Info.plist` provides `NSCameraUsageDescription`.
+- **Privacy manifest and export compliance:** [`ios/PrivacyInfo.xcprivacy`](../crates/xcr-ios/ios/PrivacyInfo.xcprivacy) declares no tracking (`NSPrivacyTracking` is `false`), no collected data types, and the required-reason APIs the app uses (file timestamps, `C617.1`; system boot time, `35F9.1`). `Info.plist` sets `ITSAppUsesNonExemptEncryption` to `false`.
+- **Licence notices (`assets/licences.txt`):** checked against the `aarch64-apple-ios` dependency tree on every `cargo test`, through `xcr_mobile::licences::audit`.
 
-## Building for iPhone & iPad (macOS with Xcode)
+`unsafe` code is denied across the crate and allowed only in marked blocks at the iOS boundary (pasteboard, Keychain, LocalAuthentication and camera).
 
-Apple code signing requires macOS with Xcode installed:
+## Build for iPhone and iPad
+
+Building for a device needs macOS with Xcode.
+
+1. Add the Rust targets:
+
+   ```sh
+   rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+   ```
+
+2. Build the executable:
+
+   ```sh
+   cargo build -p xcr-ios --bin credits-ios --target aarch64-apple-ios --release
+   ```
+
+   `credits-ios` is the UIKit executable; `winit` starts UIKit from `main`. The crate also builds a static library, `libxcr_ios.a`.
+
+3. Bundle the executable into an `.app` with [`crates/xcr-ios/ios/Info.plist`](../crates/xcr-ios/ios/Info.plist) and `PrivacyInfo.xcprivacy`. You can use `cargo-bundle`, `xbuild` (`x build --platform ios`) or an Xcode target that links `libxcr_ios.a`.
+
+4. Sign the bundle with your Apple Developer team.
+
+Steps 3 and 4 are not automated in this repository, and no workflow uploads a build to TestFlight or the App Store.
+
+## Run the preview on a desktop
+
+You can run the wallet in an iPhone-sized window on macOS, Windows or Linux. The preview keeps its data in its own `ios-preview` folder, separate from Credits Desktop.
 
 ```sh
-rustup target add aarch64-apple-ios aarch64-apple-ios-sim
-cargo build -p xcr-ios --bin credits-ios --target aarch64-apple-ios --release
-```
-
-`credits-ios` is the UIKit executable (`winit` starts UIKit from `main`). Bundle it into an `.app` alongside [`crates/xcr-ios/ios/Info.plist`](../crates/xcr-ios/ios/Info.plist) using `cargo-bundle`, `xbuild` (`x build --platform ios`), or an Xcode wrapper linking `libxcr_ios.a`, then sign with your Apple Developer Team ID.
-
-## Running the iPhone Preview on Desktop
-
-You can run and test the iOS wallet UI in an iPhone-sized desktop window on macOS, Windows, or Linux (using an isolated `ios-preview` data directory separate from Credits Desktop):
-
-```powershell
 cargo run -p xcr-ios --bin credits-ios
 ```
 
-Useful environment variables for preview testing:
-- `XCR_MOBILE_DEMO=1` — Opens a populated offline demo wallet with tokens, pools, orders, and activity.
-- `XCR_MOBILE_FAKE_FACE_ID=1` (with a temporary `XCR_MOBILE_DATA_DIR`) — Enables an in-memory Face ID store to exercise Face ID enrollment and unlock flows on desktop.
-- `XCR_MOBILE_FAKE_CAMERA=<text>` — Feeds a synthetic QR code of `<text>` into the scanner.
-- `XCR_MOBILE_TEXT_SCALE=1.5` / `XCR_MOBILE_REDUCE_MOTION=1` — Tests Dynamic Type scaling and reduced motion.
+Environment variables for the preview:
 
-## Remaining Device Polish
+| Variable | Effect |
+|---|---|
+| `XCR_MOBILE_DEMO=1` | Opens a populated offline demo wallet with tokens, pools, orders and activity. |
+| `XCR_MOBILE_FAKE_FACE_ID=1` | Uses an in-memory secure store that reports Face ID, so you can try enrolment and unlock. |
+| `XCR_MOBILE_DATA_DIR=<path>` | Keeps the preview's data in `<path>`. Use a temporary folder with the setting above. |
+| `XCR_MOBILE_FAKE_CAMERA=<text>` | Shows the scanner a QR code of `<text>`. |
+| `XCR_MOBILE_TEXT_SCALE=1.5` | Scales text, to test larger text sizes. |
+| `XCR_MOBILE_REDUCE_MOTION=1` | Turns animations off. |
 
-- **Dynamic Type, Reduce Motion & Haptics on device:** Wire `UIApplication.preferredContentSizeCategory`, `UIAccessibility.isReduceMotionEnabled`, and `UIImpactFeedbackGenerator` / `UINotificationFeedbackGenerator` via `objc2` on the main thread.
-- **Local time zone & biometric send confirmation:** Display activity timestamps in the device's local time zone and optional Face ID confirmation on high-value sends.
-- **App Store packaging:** App icon asset catalog, launch screen, and App Store Connect signing profile.
+These settings exist only in the desktop preview. `xcr-mobile` refuses to compile the preview for iOS, and CI searches the device library to confirm that none of them is present.
+
+## Remaining work
+
+- **Text size, Reduce Motion and haptics on a device:** read `UIApplication.preferredContentSizeCategory` and `UIAccessibility.isReduceMotionEnabled`, and play haptics with `UIImpactFeedbackGenerator` and `UINotificationFeedbackGenerator`. The shared screens already accept a text scale and a reduce-motion setting and raise haptic events; the iOS layer does not supply or play them yet.
+- **Local time zone and biometric confirmation of sends:** show activity times in the device's time zone, and offer Face ID confirmation for large payments.
+- **App Store packaging:** an app icon asset catalogue, a launch screen and an App Store Connect signing profile.
+- **Bundle version:** `Info.plist` carries its own `CFBundleShortVersionString` and `CFBundleVersion`, which are set by hand and are not derived from `Cargo.toml`.
