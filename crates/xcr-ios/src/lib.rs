@@ -43,6 +43,9 @@ mod ios;
 mod ios_camera;
 #[cfg(target_os = "ios")]
 mod ios_keychain;
+// Pure, safe frame copying: built for iOS, and for tests on any computer.
+#[cfg(any(target_os = "ios", test))]
+mod luma;
 
 /// Canonical GitHub repository for Credits for iOS.
 pub const SOURCE_URL: &str = "https://github.com/xcr-org/xcr-ios";

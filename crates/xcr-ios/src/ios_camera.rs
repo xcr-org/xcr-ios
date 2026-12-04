@@ -23,6 +23,8 @@ use objc2::{ClassType, DeclaredClass, declare_class, msg_send, msg_send_id, muta
 use objc2_foundation::NSString;
 use xcr_mobile::core::{Camera, CameraEvents, FrameSink, GrayFrame};
 
+use crate::luma::{luma_span, pack_luma};
+
 #[allow(unsafe_code)]
 #[link(name = "AVFoundation", kind = "framework")]
 unsafe extern "C" {}
@@ -39,6 +41,8 @@ unsafe extern "C" {
     fn CVPixelBufferLockBaseAddress(pb: *mut c_void, flags: u64) -> i32;
     fn CVPixelBufferUnlockBaseAddress(pb: *mut c_void, flags: u64) -> i32;
     fn CVPixelBufferIsPlanar(pb: *mut c_void) -> u8;
+    fn CVPixelBufferGetPixelFormatType(pb: *mut c_void) -> u32;
+    fn CVPixelBufferGetPlaneCount(pb: *mut c_void) -> usize;
     fn CVPixelBufferGetBaseAddressOfPlane(pb: *mut c_void, plane: usize) -> *mut c_void;
     fn CVPixelBufferGetWidthOfPlane(pb: *mut c_void, plane: usize) -> usize;
     fn CVPixelBufferGetHeightOfPlane(pb: *mut c_void, plane: usize) -> usize;
@@ -51,6 +55,10 @@ unsafe extern "C" {
 }
 
 const READ_ONLY: u64 = 1; // kCVPixelBufferLock_ReadOnly
+// Bi-planar 4:2:0 with one byte per brightness sample: `'420f'` (full range, what `run` asks
+// for) and `'420v'` (video range, the camera's other native format).
+const FORMAT_420F: u32 = 0x3432_3066;
+const FORMAT_420V: u32 = 0x3432_3076;
 const DENIED: &str =
     "Camera access is off. Allow it in Settings › Credits › Camera, then try again.";
 
@@ -139,28 +147,77 @@ impl FrameDelegate {
     }
 }
 
+/// A pixel buffer whose base address is locked for reading. Unlocks when dropped, so every
+/// way out of [`y_plane`] (an early return, a panic) releases the lock exactly once.
+struct ReadLock(*mut c_void);
+
+impl ReadLock {
+    /// # Safety
+    /// `pb` must be a live `CVPixelBuffer` for as long as the lock exists.
+    #[allow(unsafe_code)]
+    unsafe fn new(pb: *mut c_void) -> Option<Self> {
+        // kCVReturnSuccess is 0; on any other result the buffer was not locked.
+        (unsafe { CVPixelBufferLockBaseAddress(pb, READ_ONLY) } == 0).then_some(Self(pb))
+    }
+}
+
+impl Drop for ReadLock {
+    fn drop(&mut self) {
+        // SAFETY: the buffer was locked with these same flags in `new` and is still alive.
+        #[allow(unsafe_code)]
+        unsafe {
+            CVPixelBufferUnlockBaseAddress(self.0, READ_ONLY);
+        }
+    }
+}
+
 /// Copies plane 0 (luma) of the sample buffer. The back camera's buffers are landscape, so
 /// the frame is marked to turn 90° for the portrait app.
+///
+/// # Safety
+/// `sample` must be null or a `CMSampleBuffer` that stays valid for the call.
 #[allow(unsafe_code)]
 unsafe fn y_plane(sample: *mut c_void) -> Option<GrayFrame> {
+    if sample.is_null() {
+        return None;
+    }
     unsafe {
         let pb = CMSampleBufferGetImageBuffer(sample);
-        if pb.is_null() || CVPixelBufferIsPlanar(pb) == 0 {
+        if pb.is_null() || CVPixelBufferIsPlanar(pb) == 0 || CVPixelBufferGetPlaneCount(pb) == 0 {
             return None;
         }
-        if CVPixelBufferLockBaseAddress(pb, READ_ONLY) != 0 {
+        // Plane 0 is one byte per pixel only in these formats. Anything else (a 10-bit
+        // format on a newer camera, say) would be misread, so it is skipped.
+        let format = CVPixelBufferGetPixelFormatType(pb);
+        if format != FORMAT_420F && format != FORMAT_420V {
             return None;
         }
-        let base = CVPixelBufferGetBaseAddressOfPlane(pb, 0).cast::<u8>();
-        let w = CVPixelBufferGetWidthOfPlane(pb, 0);
-        let h = CVPixelBufferGetHeightOfPlane(pb, 0);
-        let stride = CVPixelBufferGetBytesPerRowOfPlane(pb, 0);
-        let frame = (!base.is_null() && h > 0).then(|| {
-            let plane = std::slice::from_raw_parts(base, stride * h);
-            GrayFrame::from_plane(w, h, stride, plane, 90)
-        });
-        CVPixelBufferUnlockBaseAddress(pb, READ_ONLY);
-        frame.flatten()
+        // The plane's address and sizes are only meaningful while the buffer is locked.
+        let _lock = ReadLock::new(pb)?;
+        let base = CVPixelBufferGetBaseAddressOfPlane(pb, 0)
+            .cast::<u8>()
+            .cast_const();
+        let width = CVPixelBufferGetWidthOfPlane(pb, 0);
+        let height = CVPixelBufferGetHeightOfPlane(pb, 0);
+        let bytes_per_row = CVPixelBufferGetBytesPerRowOfPlane(pb, 0);
+        if base.is_null() {
+            return None;
+        }
+        // CoreVideo has no call for a plane's length: a plane is `height` rows of
+        // `bytes_per_row` bytes. `luma_span` is the part of that up to the last pixel of the
+        // last row, with the arithmetic checked, so the slice never reaches past the plane
+        // (and not into the last row's padding either).
+        let span = luma_span(width, height, bytes_per_row)?;
+        // SAFETY: `base` is non-null and, while `_lock` holds, points at plane 0, which is at
+        // least `span` bytes long as explained above. The slice is dropped before the lock.
+        let plane = std::slice::from_raw_parts(base, span);
+        let data = pack_luma(width, height, bytes_per_row, plane)?;
+        Some(GrayFrame {
+            width,
+            height,
+            data: Arc::new(data),
+            rotation: 90,
+        })
     }
 }
 
