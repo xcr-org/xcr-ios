@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+publish = false
 description = "Credits for iPhone & iPad (iOS) — UIKit entry point, Keychain + Face ID/Touch ID, AVFoundation QR camera, and iPhone preview"
 
 # Scoped `#[allow(unsafe_code)]` is permitted only at the iOS OS boundary (UIPasteboard,

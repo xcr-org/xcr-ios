@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+# Nothing here writes to the repository or needs any other token scope.
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
 
@@ -48,3 +52,25 @@ jobs:
         run: cargo clippy -p xcr-ios --target aarch64-apple-ios -- -D warnings
       - name: Clippy aarch64-apple-ios-sim
         run: cargo clippy -p xcr-ios --target aarch64-apple-ios-sim -- -D warnings
+      - name: No debug override is compiled into the device library
+        run: |
+          # The linked device library must not contain the desktop preview's debug overrides.
+          # The positive control proves the search can see strings in this file at all.
+          cargo build -p xcr-ios --lib --target aarch64-apple-ios
+          LIB=target/aarch64-apple-ios/debug/libxcr_ios.a
+          grep -a -c -F 'public.utf8-plain-text' "$LIB"
+          if grep -a -E -o 'XCR_MOBILE_[A-Z_]+' "$LIB" | sort -u | grep .; then
+            echo "::error::a desktop-preview debug override is compiled into the device library"
+            exit 1
+          fi
+
+  supply-chain:
+    name: Advisories, banned crates & crate sources (cargo deny)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install cargo-deny
+        run: cargo install cargo-deny --version 0.22.3 --locked
+      - run: cargo deny check advisories bans sources

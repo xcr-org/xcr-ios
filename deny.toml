@@ -1,0 +1,36 @@
+# Supply-chain policy for `cargo deny check advisories bans sources` (run by CI).
+#
+# Licences are not checked here: `crates/xcr-ios/tests/licence_notices.rs` already audits
+# every shipped crate's licence against the bundled notices on each `cargo test`.
+
+[graph]
+# Every target the crates build for (the phone and the desktop preview) and every feature.
+all-features = true
+
+[advisories]
+version = 2
+# A crate version withdrawn by its author is treated like an advisory.
+yanked = "deny"
+# RustSec advisories that are accepted, each with the reason it does not apply. Keep it short.
+ignore = []
+
+[bans]
+# The GUI stack (egui, wgpu, winit) pulls several versions of small crates; that is noise,
+# not risk.
+multiple-versions = "allow"
+# A requirement of `*` accepts whatever a registry serves next, so it is refused. The only
+# dependencies without a version are this organisation's own repositories, pinned by git tag
+# (`[sources]` below limits where those may come from); `allow-wildcard-paths` lets them
+# through because the crates here are `publish = false`.
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+# Code may come from crates.io and from this organisation's own repositories, nowhere else.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
+
+[sources.allow-org]
+github = ["xcr-org"]
