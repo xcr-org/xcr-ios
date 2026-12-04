@@ -9,7 +9,7 @@
 - **Camera (`src/ios_camera.rs`):** AVFoundation frames for the shared QR scanner.
 - **App metadata:** [`ios/Info.plist`](crates/xcr-ios/ios/Info.plist), [`ios/PrivacyInfo.xcprivacy`](crates/xcr-ios/ios/PrivacyInfo.xcprivacy) and the open-source notices in `assets/licences.txt`.
 
-This repository does not yet produce an App Store or TestFlight build. Its workflow builds, lints and tests the code; bundling and signing are manual steps (see [`docs/IOS.md`](docs/IOS.md)).
+**Status: coming soon.** Credits launches with nodes and Credits Desktop for Windows and Linux. Credits for iPhone and iPad is developed here in the open and will be released once it has been fully tested. This repository does not yet produce an App Store or TestFlight build. Its workflow builds, lints and tests the code; bundling and signing are manual steps (see [`docs/IOS.md`](docs/IOS.md)).
 
 ## Build
 
@@ -61,9 +61,9 @@ cargo deny check advisories bans sources
 | [`xcr-org/xcr-core`](https://github.com/xcr-org/xcr-core) | Core protocol, node (`xcr-node`), command-line wallet (`xcr-cli`), wallet SDK (`xcr-sdk`) and protocol specifications |
 | [`xcr-org/xcr-gateway`](https://github.com/xcr-org/xcr-gateway) | Self-hosted merchant gateway (`xcr-gateway`): checkout and `HTTP 402` payment endpoints, browser wallet, practice-network explorer feed and the EVM atomic-swap contract |
 | [`xcr-org/xcr-ui`](https://github.com/xcr-org/xcr-ui) | Shared design system (`xcr-ui`), mobile wallet engine (`xcr-mobile`) and multi-chain wallet library (`xcr-multichain`) |
-| [`xcr-org/xcr-desktop`](https://github.com/xcr-org/xcr-desktop) | Credits Desktop (`xcr-desktop`) for Windows, macOS and Linux, and its signed update manifests |
-| [`xcr-org/xcr-ios`](https://github.com/xcr-org/xcr-ios) (this repository) | Credits for iPhone and iPad (`xcr-ios`) |
-| [`xcr-org/xcr-android`](https://github.com/xcr-org/xcr-android) | Credits for Android (`xcr-android`) |
+| [`xcr-org/xcr-desktop`](https://github.com/xcr-org/xcr-desktop) | Credits Desktop (`xcr-desktop`) for Windows and Linux (macOS coming soon), and its signed update manifests |
+| [`xcr-org/xcr-ios`](https://github.com/xcr-org/xcr-ios) (this repository) | Credits for iPhone and iPad (`xcr-ios`), coming soon |
+| [`xcr-org/xcr-android`](https://github.com/xcr-org/xcr-android) | Credits for Android (`xcr-android`), coming soon |
 | [`xcr-org/xcr-web`](https://github.com/xcr-org/xcr-web) | The Credits websites (`xcr-credits.com`, `.org`, `.dev`, `.net`) and brand kit |
 
 ## Contributing
