@@ -3579,8 +3579,8 @@ dependencies = [
 
 [[package]]
 name = "xcr-mobile"
-version = "0.5.4"
-source = "git+https://github.com/xcr-org/xcr-ui.git?tag=ui-0.5.4#2c7fc16ee4b58748f8503975c9a89075a41242a8"
+version = "0.5.5"
+source = "git+https://github.com/xcr-org/xcr-ui.git?tag=ui-0.5.5#3469e835f41068c640ac7bfae377356664f27ba2"
 dependencies = [
  "arboard",
  "egui",
@@ -3603,8 +3603,8 @@ dependencies = [
 
 [[package]]
 name = "xcr-multichain"
-version = "0.5.4"
-source = "git+https://github.com/xcr-org/xcr-ui.git?tag=ui-0.5.4#2c7fc16ee4b58748f8503975c9a89075a41242a8"
+version = "0.5.5"
+source = "git+https://github.com/xcr-org/xcr-ui.git?tag=ui-0.5.5#3469e835f41068c640ac7bfae377356664f27ba2"
 dependencies = [
  "ed25519-dalek",
  "hmac 0.12.1",
@@ -3695,8 +3695,8 @@ source = "git+https://github.com/xcr-org/xcr-core.git?tag=core-0.5.5#a23f13f0ade
 
 [[package]]
 name = "xcr-ui"
-version = "0.5.4"
-source = "git+https://github.com/xcr-org/xcr-ui.git?tag=ui-0.5.4#2c7fc16ee4b58748f8503975c9a89075a41242a8"
+version = "0.5.5"
+source = "git+https://github.com/xcr-org/xcr-ui.git?tag=ui-0.5.5#3469e835f41068c640ac7bfae377356664f27ba2"
 dependencies = [
  "egui",
  "egui-phosphor",
