@@ -14,12 +14,11 @@ fn workspace_version(cargo_toml: &str) -> String {
             in_package = line == "[workspace.package]";
             continue;
         }
-        if in_package {
-            if let Some(rest) = line.strip_prefix("version") {
-                if let Some(value) = rest.trim_start().strip_prefix('=') {
-                    return value.trim().trim_matches('"').to_string();
-                }
-            }
+        if in_package
+            && let Some(rest) = line.strip_prefix("version")
+            && let Some(value) = rest.trim_start().strip_prefix('=')
+        {
+            return value.trim().trim_matches('"').to_string();
         }
     }
     panic!("no version in [workspace.package] of the workspace Cargo.toml");
