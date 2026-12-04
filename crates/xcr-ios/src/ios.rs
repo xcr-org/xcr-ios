@@ -47,8 +47,9 @@ use xcr_mobile::runner::{Wake, insets_from_inner_rect};
 use xcr_mobile::{Insets, Platform};
 
 /// How long copied text stays on the pasteboard: long enough to switch apps and paste, short
-/// enough that a copied key isn't still there for the next app opened that evening.
-const CLIPBOARD_SECS: f64 = 300.0;
+/// enough that an address or payment link isn't still there for the next app opened that
+/// evening. Android clears its copies after the same time.
+const CLIPBOARD_SECS: f64 = 60.0;
 
 /// The uniform type identifier for plain text (`UTTypeUTF8PlainText`), which is what
 /// `UIPasteboard.string` reads and writes.

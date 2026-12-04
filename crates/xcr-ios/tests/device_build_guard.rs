@@ -115,6 +115,9 @@ fn copies_stay_on_this_device_and_expire() {
         "&[UIPasteboardOptionLocalOnly,UIPasteboardOptionExpirationDate,],vec![yes,expires],"
     ));
     assert!(ios.contains("UIPasteboard::generalPasteboard().setItems_options(&items,&options);"));
+    // Copies expire after a minute.
+    assert!(ios.contains("constCLIPBOARD_SECS:f64=60.0;"));
+    assert!(ios.contains("NSDate::dateWithTimeIntervalSinceNow(CLIPBOARD_SECS)"));
     // The plain `setString:` has neither option.
     assert!(
         !ios.contains(".setString("),
